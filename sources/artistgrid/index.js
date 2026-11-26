@@ -168,8 +168,8 @@ function loadTracker(id) {
   for (var i = 0; i < trackers.length; i++) if (trackers[i].id === id) return trackers[i].data;
   var data = getJSON(TRACKER_API + "/sh/" + encodeURIComponent(id) + "/");
   if (!data || !Array.isArray(data.eras)) throw new Error("This tracker has no eras");
-  var slim = { name: data.name, eras: data.eras.map(function (e) {
-    return { name: e.name || "Unknown era", aka: e.aka, cover: e.cover_art || "", description: e.description || "",
+  var slim = { name: data.name, eras: data.eras.map(function (e, index) {
+    return { id: eraId(id, index), name: e.name || "Unknown era", aka: e.aka, cover: e.cover_art || "", description: e.description || "",
              tracks: (e.tracks || []).map(slimTrack).filter(Boolean) };
   }) };
   trackers.unshift({ id: id, data: slim });
@@ -193,7 +193,15 @@ function slimTrack(t) {
   };
 }
 
-function normalizeLink(url) { return String(url).replace(/pillowcase\.su/g, "pillows.su").replace(/[)\],.]+$/, ""); }
+// Accepts full URLs, scheme-less IDs ("pillows.su/f/x"), "//" and "artistgrid:" prefixes.
+function normalizeLink(url) {
+  var s = String(url || "").trim().replace(/^artistgrid:/, "").replace(/^\/\//, "");
+  if (!/^https?:\/\//.test(s)) s = "https://" + s;
+  return s.replace(/pillowcase\.su/g, "pillows.su").replace(/[)\],.]+$/, "");
+}
+
+// Track IDs carry no scheme: hosts strip everything before the first ":" of an ID.
+function linkId(url) { return normalizeLink(url).replace(/^https?:\/\//, ""); }
 
 function hostOf(url) {
   var u = String(url);
@@ -215,15 +223,16 @@ function durationMs(s) {
 function wanted(t) { return settings.include_snippets !== false || COMPLETE.test(t.available.trim()); }
 
 function toTrack(t, artist, era, number) {
-  var id = t.links[0];
+  var link = t.links[0], id = linkId(link);
   var label = [t.available, t.quality].filter(function (x) { return x && x !== "Not Available"; }).join(" \u00b7 ");
   var track = {
     id: id, name: t.title, artists: artist.base, album_name: era.name, album_artist: artist.base,
     duration_ms: durationMs(t.length), track_number: number, disc_number: 1,
     images: era.cover || artist.image, cover_url: era.cover || artist.image,
-    description: [label, t.credits].filter(Boolean).join(" \u2014 "), item_type: "track", provider_id: "artistgrid"
+    description: [label, t.credits].filter(Boolean).join(" \u2014 "), item_type: "track", provider_id: "artistgrid",
+    artist_id: artist.id, album_id: era.id || ""
   };
-  trackMeta[id] = track;
+  trackMeta[link] = track;
   return track;
 }
 
@@ -234,7 +243,7 @@ function eraTracks(artist, era) {
 }
 
 function artistItem(a) {
-  return { id: a.id, name: a.name, artists: a.name, images: a.image, cover_url: a.image, item_type: "artist", provider_id: "artistgrid" };
+  return { id: a.id, name: a.name, artists: a.name, images: a.image, cover_url: a.image, item_type: "artist", provider_id: "artistgrid", artist_id: a.id };
 }
 
 function eraId(artistId, index) { return artistId + "|" + index; }
@@ -285,7 +294,15 @@ function customSearch(query, options) {
   try {
     var split = splitArtistQuery(query);
     if (split) return searchSongs(split.artist, split.song, limit);
-    return findArtists(query, 20).map(artistItem);
+    var artists = findArtists(query, 20), out = artists.map(artistItem);
+    // Apps that build artist pages from search songs need the best match's songs too.
+    if (artists.length && artists[0].working) {
+      try {
+        var data = loadTracker(artists[0].id);
+        out = out.concat(topTracks(artistFor(artists[0].id, data), data, 30));
+      } catch (e) { log.warn("ArtistGrid: " + artists[0].name + " tracker unavailable: " + errorText(e)); }
+    }
+    return out;
   } catch (e) {
     log.error("ArtistGrid search failed: " + errorText(e));
     return [];
@@ -347,18 +364,16 @@ function getAlbum(id) {
 }
 
 function getTrack(id) {
-  if (trackMeta[id]) return trackMeta[id];
-  if (!hostOf(id)) return null;
-  return { id: id, name: fileTitle(id), artists: "Unknown artist", album_name: "ArtistGrid", duration_ms: 0, provider_id: "artistgrid" };
+  var link = normalizeLink(id);
+  if (trackMeta[link]) return trackMeta[link];
+  if (!hostOf(link)) return null;
+  return { id: linkId(link), name: fileTitle(link), artists: "Unknown artist", album_name: "ArtistGrid", duration_ms: 0, provider_id: "artistgrid" };
 }
 
 function handleURL(url) {
   try {
     var s = String(url);
-    if (hostOf(s)) {
-      var link = normalizeLink(s);
-      return { success: true, type: "track", track: getTrack(link) };
-    }
+    if (hostOf(s)) return { success: true, type: "track", track: getTrack(s) };
     if (/artistgrid\.cx/.test(s)) {
       var artist = getArtist(trackerId(s));
       return { success: true, type: "artist", artist: artist };
@@ -496,7 +511,7 @@ function download(a, b, c, d) {
 
 function getDownloadUrl(trackId) {
   try {
-    var target = resolve(normalizeLink(trackId));
+    var target = resolve(normalizeLink(trackId && typeof trackId === "object" ? trackId.track_id : trackId));
     return target.error ? { success: false, error: target.error } : { success: true, url: target.url, format: target.ext || probeExt(target.url).ext || "mp3" };
   } catch (e) { return { success: false, error: errorText(e) }; }
 }

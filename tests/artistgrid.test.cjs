@@ -60,10 +60,17 @@ const base = () => [["artists.csv", ok(CSV)], ["trackerapi.artistgrid.cx/sh/yetr
 test("artist search uses the directory, aliases and alt trackers", () => {
   const { ext } = load(base());
   const res = ext.customSearch("kanye", {});
-  assert.deepStrictEqual(plain(res.map((r) => [r.item_type, r.name, r.id])), [
-    ["artist", "Kanye West", "yetracker.net"],
-    ["artist", "Kanye West [Alt]", "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789abcd"]
+  assert.deepStrictEqual(plain(res.filter((r) => r.item_type === "artist").map((r) => [r.name, r.id, r.artist_id])), [
+    ["Kanye West", "yetracker.net", "yetracker.net"],
+    ["Kanye West [Alt]", "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789abcd", "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789abcd"]
   ]);
+  // Best match's songs follow, tagged so artist pages can load the tracker and era.
+  const songs = res.filter((r) => r.item_type === "track");
+  assert.deepStrictEqual(plain(songs.map((t) => [t.name, t.id, t.artist_id, t.album_id])), [
+    ["Good Night", "pillows.su/f/aaaa1111", "yetracker.net", "yetracker.net|0"],
+    ["Hold My Liquor [V1]", "drive.google.com/file/d/GD_id-1/view", "yetracker.net", "yetracker.net|1"]
+  ]);
+  assert.ok(songs.every((t) => !t.id.includes(":")));
   assert.strictEqual(res[0].images, "https://assets.artistgrid.cx/jpg/kanyewest.jpg");
   assert.strictEqual(ext.customSearch("tyler", {})[0].name, "Tyler, The Creator");
   assert.strictEqual(ext.customSearch("zzzz", {}).length, 0);
@@ -74,7 +81,7 @@ test("artist + song search returns downloadable tracks only", () => {
   for (const q of ["kanye west good night", "Kanye West - good", "ye: good night"]) {
     const res = ext.customSearch(q, {});
     assert.strictEqual(res.length, 1, q);
-    assert.strictEqual(res[0].id, "https://pillows.su/f/aaaa1111");
+    assert.strictEqual(res[0].id, "pillows.su/f/aaaa1111");
     assert.strictEqual(res[0].name, "Good Night");
     assert.strictEqual(res[0].artists, "Kanye West");
     assert.strictEqual(res[0].album_name, "Graduation");
@@ -103,7 +110,7 @@ test("handleURL accepts ArtistGrid and host links", () => {
   assert.strictEqual(ext.handleURL("https://artistgrid.cx/view?id=yetracker.net").type, "artist");
   const t = ext.handleURL("https://pillowcase.su/f/beef01");
   assert.strictEqual(t.type, "track");
-  assert.strictEqual(t.track.id, "https://pillows.su/f/beef01");
+  assert.strictEqual(t.track.id, "pillows.su/f/beef01");
   assert.strictEqual(ext.handleURL("https://example.com/x").success, false);
 });
 
@@ -121,6 +128,8 @@ test("downloads pillows files with the real extension and metadata", () => {
   assert.deepStrictEqual(plain(downloads), [{ url: "https://api.pillows.su/api/download/aaaa1111", p: "/out/Good Night.flac" }]);
   assert.deepStrictEqual(plain(progress), [50]);
 
+  for (const id of ["pillows.su/f/aaaa1111", "//pillows.su/f/aaaa1111", "artistgrid:pillows.su/f/aaaa1111"])
+    assert.strictEqual(ext.getDownloadUrl(id).url, "https://api.pillows.su/api/download/aaaa1111", id);
   const req = ext.download({ track_id: "https://pillows.su/f/aaaa1111", output_dir: "/dl" }, () => {});
   assert.strictEqual(req.file_path, "/dl/Good Night - Kanye West.flac");
 });

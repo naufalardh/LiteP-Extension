@@ -36,3 +36,10 @@ if (track) {
   console.log(d);
   if (d.success) execFileSync("file", [d.file_path], { stdio: "inherit" });
 }
+const seed = res.find((t) => t.artist_id);
+if (seed) {
+  const a = ctx.ext.getArtist(seed.artist_id);
+  console.log(`artist page ${a.name}: ${a.albums.length} eras, ${a.top_tracks.length} top songs`);
+  const era = a.albums[0] && ctx.ext.getAlbum(a.albums[0].id);
+  if (era) console.log(`era ${era.name}: ${era.tracks.length} songs`);
+}
