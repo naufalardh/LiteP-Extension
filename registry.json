@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "updated_at": "2026-11-26T00:00:00Z",
+  "extensions": [
+    {
+      "id": "artistgrid",
+      "name": "artistgrid",
+      "display_name": "ArtistGrid",
+      "version": "1.0.0",
+      "description": "Search ArtistGrid trackers by artist and song, browse eras, and download the linked files (Pillows, Imgur.gg, Pixeldrain, Google Drive, SoundCloud, Juice WRLD API).",
+      "download_url": "https://raw.githubusercontent.com/naufalardh/LiteP-Extension/main/extensions/artistgrid.sflx",
+      "icon_url": "https://raw.githubusercontent.com/naufalardh/LiteP-Extension/main/icons/artistgrid.png",
+      "sha256": "6724a4bd5186926d7ee4095a320a67403a650d9495ebc38b1c715ab71fa7d56b",
+      "category": "integration",
+      "tags": [
+        "artistgrid",
+        "unreleased",
+        "leaks",
+        "download"
+      ],
+      "downloads": 0,
+      "updated_at": "2026-11-26T00:00:00Z",
+      "min_app_version": "4.5.1"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "name": "artistgrid",
+  "displayName": "ArtistGrid",
+  "version": "1.0.0",
+  "description": "Search ArtistGrid trackers by artist and song, browse eras, and download the linked files (Pillows, Imgur.gg, Pixeldrain, Google Drive, SoundCloud, Juice WRLD API).",
+  "author": "Naufal",
+  "homepage": "https://artistgrid.cx/",
+  "icon": "icon.png",
+  "permissions": {
+    "network": [
+      "artistgrid.cx",
+      "*.artistgrid.cx",
+      "pillows.su",
+      "*.pillows.su",
+      "pillowcase.su",
+      "imgur.gg",
+      "*.imgur.gg",
+      "sc.monochrome.tf",
+      "juicewrldapi.com",
+      "*.juicewrldapi.com"
+    ],
+    "storage": true,
+    "file": true
+  },
+  "type": ["metadata_provider", "download_provider"],
+  "minAppVersion": "4.5.1",
+  "skipMetadataEnrichment": true,
+  "skipBuiltInFallback": true,
+  "searchBehavior": {
+    "enabled": true,
+    "primary": false,
+    "placeholder": "Artist, or Artist - song",
+    "thumbnailRatio": "square"
+  },
+  "urlHandler": {
+    "enabled": true,
+    "patterns": ["artistgrid.cx/sh/", "artistgrid.cx/view", "pillows.su/f/", "pillowcase.su/f/", "imgur.gg/f/"]
+  },
+  "qualityOptions": [
+    { "id": "ORIGINAL", "label": "Original file", "description": "The file as uploaded to the host (MP3, M4A, FLAC or WAV)" }
+  ],
+  "settings": [
+    {
+      "key": "include_snippets",
+      "label": "Include snippets and partials",
+      "type": "boolean",
+      "default": true,
+      "description": "Off: only list songs marked Full, OG File, Tagged or Beat Only"
+    },
+    {
+      "key": "test_button",
+      "label": "Test connection",
+      "type": "button",
+      "description": "Loads the ArtistGrid artist list",
+      "action": "testConnection"
+    }
+  ]
+}
