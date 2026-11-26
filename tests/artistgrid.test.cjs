@@ -88,8 +88,10 @@ test("artist + song search returns downloadable tracks only", () => {
 test("artist page lists eras as albums and album lists tracks", () => {
   const { ext, calls } = load(base(), { settings: { include_snippets: false } });
   const artist = ext.getArtist("yetracker.net");
-  assert.deepStrictEqual(plain(artist.albums.map((a) => [a.name, a.total_tracks])), [["Graduation", 1], ["Yeezus", 1]]);
-  const album = ext.getAlbum(artist.albums[0].id);
+  assert.deepStrictEqual(plain(artist.albums.map((a) => [a.name, a.total_tracks])), [["Yeezus", 1], ["Graduation", 1]]);
+  assert.deepStrictEqual(plain(artist.top_tracks.map((t) => [t.name, t.album_name])), [["Good Night", "Graduation"], ["Hold My Liquor [V1]", "Yeezus"]]);
+  assert.strictEqual(ext.getArtist("artistgrid:yetracker.net").name, "Kanye West");
+  const album = ext.getAlbum(artist.albums[1].id);
   assert.deepStrictEqual(plain(album.tracks.map((t) => t.name)), ["Good Night"]);
   assert.strictEqual(album.cover_url, "https://i.ibb.co/grad.jpg");
   assert.strictEqual(calls.filter((c) => c.includes("trackerapi")).length, 1, "tracker is cached");

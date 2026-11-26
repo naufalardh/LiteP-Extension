@@ -1,7 +1,7 @@
 {
   "name": "artistgrid",
   "displayName": "ArtistGrid",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Search ArtistGrid trackers by artist and song, browse eras, and download the linked files (Pillows, Imgur.gg, Pixeldrain, Google Drive, SoundCloud, Juice WRLD API).",
   "author": "Naufal",
   "homepage": "https://artistgrid.cx/",

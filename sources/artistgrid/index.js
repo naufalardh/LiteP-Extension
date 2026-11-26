@@ -299,16 +299,42 @@ function searchTracks(query, limit) {
   } catch (e) { log.error("ArtistGrid searchTracks failed: " + errorText(e)); return []; }
 }
 
+function stripPrefix(id) { return String(id || "").replace(/^artistgrid:/, ""); }
+
+function qualityRank(t) {
+  var a = t.available.toLowerCase(), q = t.quality.toLowerCase();
+  var r = /og file/.test(a) ? 3 : /^full|tagged/.test(a) ? 2 : /beat only/.test(a) ? 1 : 0;
+  return r * 3 + (/lossless/.test(q) ? 2 : /cd|high/.test(q) ? 1 : 0);
+}
+
+// Best complete songs, newest eras first, so the artist page lists songs directly.
+function topTracks(artist, data, limit) {
+  var hits = [];
+  for (var e = data.eras.length - 1; e >= 0; e--) {
+    var era = data.eras[e];
+    for (var i = 0; i < era.tracks.length; i++) {
+      var t = era.tracks[i], r = qualityRank(t);
+      if (r >= 6) hits.push({ r: r, n: hits.length, t: t, era: era, i: i });
+    }
+  }
+  hits.sort(function (a, b) { return b.r - a.r || a.n - b.n; });
+  return hits.slice(0, limit).map(function (h) { return toTrack(h.t, artist, h.era, h.i + 1); });
+}
+
 function getArtist(id) {
-  var tid = trackerId(id), data = loadTracker(tid), artist = artistFor(tid, data), albums = [];
-  for (var i = 0; i < data.eras.length; i++) {
+  var tid = trackerId(stripPrefix(id)), data = loadTracker(tid), artist = artistFor(tid, data), albums = [];
+  for (var i = data.eras.length - 1; i >= 0; i--) {
     var item = eraItem(artist, data.eras[i], i);
     if (item.total_tracks) albums.push(item);
   }
-  return { id: tid, name: artist.name, image_url: artist.image, albums: albums, provider_id: "artistgrid" };
+  return {
+    id: tid, name: artist.name, image_url: artist.image, images: artist.image, header_image: artist.image,
+    albums: albums, releases: [], top_tracks: topTracks(artist, data, 50), item_type: "artist", provider_id: "artistgrid"
+  };
 }
 
 function getAlbum(id) {
+  id = stripPrefix(id);
   var cut = String(id).lastIndexOf("|");
   if (cut < 0) return null;
   var tid = String(id).slice(0, cut), index = +String(id).slice(cut + 1);
