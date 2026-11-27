@@ -330,3 +330,13 @@ test('search tracks carry artist_id and the LiteP provider id', () => {
   assert.equal(t.artist_id, '99');
   assert.equal(t.provider_id, 'soundcloudlite');
 });
+
+test('playlists are routed as albums LiteP can group and open', () => {
+  const { c } = runtime();
+  const pl = c.formatPlaylistOrAlbum({ id: 55, title: 'My Mix', set_type: '', user: { id: 9, username: 'dj' }, track_count: 3 });
+  assert.equal(pl.item_type, 'album');
+  assert.equal(pl.album_type, 'playlist');
+  assert.equal(pl.album_id, '55');
+  assert.equal(pl.album_name, 'My Mix');
+  assert.equal(pl.provider_id, 'soundcloudlite');
+});

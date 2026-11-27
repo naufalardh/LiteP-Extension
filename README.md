@@ -15,7 +15,7 @@ https://raw.githubusercontent.com/naufalardh/LiteP-Extension/main/registry.json
 | Extension | Type | Description |
 |-----------|------|-------------|
 | [ArtistGrid](sources/artistgrid) | Metadata + download | Search [ArtistGrid](https://artistgrid.cx/) trackers by artist and song, browse eras as albums, and download linked files from Pillows, Imgur.gg, Google Drive, Pixeldrain, Exoshare, SoundCloud and the Juice WRLD API. |
-| [SoundCloud (LiteP)](sources/soundcloudlite) | Metadata + download | Fork of the store SoundCloud extension (1.0.15). SoundCloud now only serves AAC HLS; this saves it as M4A directly, so downloads work in LiteP, which has no FFmpeg. Tracks carry `artist_id` so artist pages load. Live check: `node tests/soundcloud_live.cjs "query"`. |
+| [SoundCloud (LiteP)](sources/soundcloudlite) | Metadata + download | Fork of the store SoundCloud extension (1.0.15). SoundCloud now only serves AAC HLS; this saves it as M4A directly, so downloads work in LiteP, which has no FFmpeg. Tracks carry `artist_id` so artist pages load. Playlists show and open as albums (search, links, and artist discography). Live check: `node tests/soundcloud_live.cjs "query"`. |
 
 ### ArtistGrid search
 

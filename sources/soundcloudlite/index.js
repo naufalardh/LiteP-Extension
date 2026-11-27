@@ -373,8 +373,13 @@ function formatPlaylistOrAlbum(playlist) {
     record_label: playlist.label_name || "",
     genre: playlist.genre || "",
     external_urls: playlist.permalink_url || "",
+    // LiteP fork: playlists are routed as albums. album_* lets LiteP group the
+    // result under Albums and open it with getAlbum.
+    album_name: playlist.title || "",
+    album_id: String(playlist.id),
+    album_artist: user.username || "",
     provider_id: PROVIDER,
-    item_type: isAlbum ? "album" : "playlist"
+    item_type: "album"
   };
 }
 
@@ -527,6 +532,18 @@ function fetchArtist(userId) {
   } catch (e) {
     log.debug("[SC] Albums fetch failed:", e.message);
   }
+  try {
+    var playlistData = scGet("users/" + userId + "/playlists_without_albums", "limit=50");
+    var playlistItems = playlistData.collection || playlistData || [];
+    if (Array.isArray(playlistItems)) {
+      for (var p = 0; p < playlistItems.length; p++) {
+        var playlistInfo = formatPlaylistOrAlbum(playlistItems[p]);
+        if (playlistInfo) albums.push(playlistInfo);
+      }
+    }
+  } catch (e) {
+    log.debug("[SC] Playlists fetch failed:", e.message);
+  }
 
   return {
     type: "artist",
@@ -606,10 +623,7 @@ function customSearch(query, options) {
           }
         } else if (searchType === "playlists") {
           var pl = formatPlaylistOrAlbum(item);
-          if (pl) {
-            pl.item_type = "playlist";
-            results.push(pl);
-          }
+          if (pl) results.push(pl);
         }
       }
     } catch (e) {
@@ -741,10 +755,7 @@ function handleURL(url) {
 
     if (kind === "playlist") {
       var playlistData = fetchPlaylistOrAlbum(resolved.id);
-      var isAlbum = resolved.is_album || (resolved.set_type === "album") ||
-                    (resolved.set_type === "ep") || (resolved.set_type === "single");
-
-      if (isAlbum) {
+      {
         return {
           success: true,
           type: "album",
@@ -762,14 +773,6 @@ function handleURL(url) {
           cover_url: playlistData.info.cover_url
         };
       }
-
-      return {
-        success: true,
-        type: "playlist",
-        tracks: playlistData.tracks,
-        name: playlistData.info.name,
-        cover_url: playlistData.info.cover_url
-      };
     }
 
     if (kind === "user") {

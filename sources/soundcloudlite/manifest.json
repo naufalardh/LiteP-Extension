@@ -1,8 +1,8 @@
 {
   "name": "soundcloudlite",
   "displayName": "SoundCloud (LiteP)",
-  "version": "1.1.0",
-  "description": "SoundCloud search and download for LiteP. Saves SoundCloud's AAC HLS streams as M4A without needing FFmpeg; artist pages work from search.",
+  "version": "1.2.0",
+  "description": "SoundCloud search and download for LiteP. Saves SoundCloud's AAC HLS streams as M4A without needing FFmpeg; artist pages work from search; playlists open as albums.",
   "homepage": "https://github.com/naufalardh/LiteP-Extension",
   "type": [
     "metadata_provider",
