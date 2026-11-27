@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-11-26T00:00:00Z",
+  "updated_at": "2026-11-27T00:00:00Z",
   "extensions": [
     {
       "id": "artistgrid",
@@ -21,6 +21,26 @@
       "downloads": 0,
       "updated_at": "2026-11-26T00:00:00Z",
       "min_app_version": "4.5.1"
+    },
+    {
+      "id": "soundcloudlite",
+      "name": "soundcloudlite",
+      "display_name": "SoundCloud (LiteP)",
+      "version": "1.1.0",
+      "description": "SoundCloud search and download for LiteP. Saves SoundCloud's AAC HLS streams as M4A without needing FFmpeg; artist pages work from search.",
+      "download_url": "https://raw.githubusercontent.com/naufalardh/LiteP-Extension/main/extensions/soundcloudlite.sflx",
+      "icon_url": "https://raw.githubusercontent.com/naufalardh/LiteP-Extension/main/icons/soundcloudlite.png",
+      "sha256": "f4f6a9b9acbd496be349759826e2c3d1b7520d5e3d7fb51cc85c4018115eec9b",
+      "category": "download",
+      "tags": [
+        "soundcloud",
+        "download",
+        "metadata",
+        "search"
+      ],
+      "downloads": 0,
+      "updated_at": "2026-11-27T00:00:00Z",
+      "min_app_version": "4.9.1"
     }
   ]
 }
